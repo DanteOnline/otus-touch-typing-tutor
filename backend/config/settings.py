@@ -1,15 +1,23 @@
 import os
 from pathlib import Path
 
+from config.env import (
+    apply_test_secret_defaults,
+    is_pytest_running,
+    load_env_file,
+    require_secret,
+)
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = BASE_DIR.parent
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "dev-insecure-secret-change-in-production",
-)
+load_env_file(REPO_ROOT / ".env")
+load_env_file(BASE_DIR / ".env")
+apply_test_secret_defaults(running_tests=is_pytest_running())
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+
+SECRET_KEY = require_secret("DJANGO_SECRET_KEY", allow_insecure=DEBUG)
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -93,10 +101,7 @@ REST_FRAMEWORK = {
     "UNAUTHENTICATED_USER": None,
 }
 
-INTERNAL_API_SECRET = os.environ.get(
-    "INTERNAL_API_SECRET",
-    "dev-internal-secret-change-in-production",
-)
+INTERNAL_API_SECRET = require_secret("INTERNAL_API_SECRET", allow_insecure=DEBUG)
 
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@example.com").strip().lower()
 

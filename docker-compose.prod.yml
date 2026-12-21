@@ -5,6 +5,11 @@ services:
       dockerfile: backend/Dockerfile
     container_name: touch-typing-django
     restart: unless-stopped
+    # Internal API only: reachable as http://django:8000 from Next, never published on the host.
+    expose:
+      - "8000"
+    networks:
+      - backend
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
       INTERNAL_API_SECRET: ${INTERNAL_API_SECRET}
@@ -26,6 +31,8 @@ services:
     restart: unless-stopped
     depends_on:
       - django
+    networks:
+      - backend
     ports:
       - "${DEPLOY_PORT:-8671}:3000"
     environment:
@@ -35,6 +42,9 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       AUTH_URL: ${AUTH_URL}
       INVESTOR_CONTACT_EMAIL: ${INVESTOR_CONTACT_EMAIL:-investors@example.com}
+
+networks:
+  backend:
 
 volumes:
   touch-typing-sqlite:

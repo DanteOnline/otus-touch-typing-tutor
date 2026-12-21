@@ -14,7 +14,7 @@ migrate:
 	cd backend && $(PYTHON) manage.py migrate
 
 backend: migrate
-	cd backend && $(PYTHON) manage.py runserver
+	cd backend && $(PYTHON) manage.py runserver 127.0.0.1:8000
 
 frontend:
 	npm run dev

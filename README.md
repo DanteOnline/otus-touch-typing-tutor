@@ -8,6 +8,8 @@
 - **Backend:** Django 5 + Django REST Framework (SQLite)
 - **BFF:** маршруты `/api/*` в Next.js проксируют запросы к Django
 
+Django не публикуется наружу. Снаружи доступен только Next.js; внутренний API доступен BFF по `DJANGO_API_URL`. Локально Django слушает `127.0.0.1:8000`. В production порт `8000` остаётся внутри Docker-сети и не должен пробрасываться на хост.
+
 ## Быстрый старт (локально)
 
 ```bash
@@ -26,6 +28,8 @@ make frontend  # http://localhost:3000
 Или отдельно: `make test-backend`, `make test-frontend`, `make test`.
 
 ## Переменные окружения
+
+Скопируйте [`.env.example`](.env.example) в `.env` и задайте свои значения. Django читает корневой `.env`; уже заданные переменные процесса имеют приоритет. Без `DJANGO_SECRET_KEY` и `INTERNAL_API_SECRET` бэкенд не стартует. При `DJANGO_DEBUG=0` нельзя оставлять примерные значения из `.env.example`.
 
 | Переменная | Где | Описание |
 |------------|-----|----------|
@@ -62,3 +66,5 @@ make frontend  # http://localhost:3000
 | GET | `/api/v1/admin/metrics/` | internal + ADMIN |
 
 Internal-запросы: заголовки `Authorization: Bearer <INTERNAL_API_SECRET>` и `X-User-Id`.
+
+Компенсирующая мера: схема BFF не меняется, пока Django недоступен извне. Не добавляйте `ports` для сервиса `django` в `docker-compose.prod.yml` и не публикуйте `:8000` на хосте.

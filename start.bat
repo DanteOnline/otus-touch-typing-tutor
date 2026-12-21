@@ -54,7 +54,7 @@ if errorlevel 1 (
 popd
 
 echo [5/5] Запускаю backend и frontend...
-start "Django Backend" cmd /k "cd /d %~dp0backend && python manage.py runserver"
+start "Django Backend" cmd /k "cd /d %~dp0backend && python manage.py runserver 127.0.0.1:8000"
 
 echo.
 echo  Frontend: http://localhost:3000

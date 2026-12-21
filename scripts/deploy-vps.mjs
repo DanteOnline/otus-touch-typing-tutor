@@ -170,7 +170,15 @@ async function main() {
   console.log("=== Container status and logs ===");
   await exec(
     conn,
-    "docker ps -a --filter name=touch-typing-tutor --format 'table {{.Names}}\\t{{.Ports}}\\t{{.Status}}'",
+    "docker ps -a --filter name=touch-typing --format 'table {{.Names}}\\t{{.Ports}}\\t{{.Status}}'",
+  );
+  await exec(
+    conn,
+    "set -e; " +
+      "if docker port touch-typing-django >/dev/null 2>&1; then " +
+      "echo 'Django must not publish host ports'; docker port touch-typing-django; exit 1; " +
+      "fi; " +
+      "echo 'Django has no published host ports'",
   );
   await exec(
     conn,

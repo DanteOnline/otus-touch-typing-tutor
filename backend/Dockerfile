@@ -13,8 +13,11 @@ COPY alphabet/ /app/alphabet/
 
 ENV ALPHABET_PATH=/app/alphabet/main.txt
 
-RUN python manage.py migrate --noinput
+RUN DJANGO_SECRET_KEY=docker-build-only-secret \
+    INTERNAL_API_SECRET=docker-build-only-internal \
+    python manage.py migrate --noinput
 
+# Port 8000 is for the internal Docker network only; do not publish it on the host.
 EXPOSE 8000
 
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]

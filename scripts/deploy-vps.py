@@ -156,7 +156,15 @@ def main() -> int:
         "docker compose -f docker-compose.prod.yml --env-file .env.production up -d --remove-orphans",
     )
 
-    run(client, "docker ps --filter name=touch-typing-tutor --format 'table {{.Names}}\\t{{.Ports}}\\t{{.Status}}'")
+    run(client, "docker ps --filter name=touch-typing --format 'table {{.Names}}\\t{{.Ports}}\\t{{.Status}}'")
+    run(
+        client,
+        "set -e; "
+        "if docker port touch-typing-django >/dev/null 2>&1; then "
+        "echo 'Django must not publish host ports'; docker port touch-typing-django; exit 1; "
+        "fi; "
+        "echo 'Django has no published host ports'",
+    )
     run(client, f"curl -sf -o /dev/null -w '%{{http_code}}' http://127.0.0.1:{deploy_port}/ || true", check=False)
 
     client.close()
